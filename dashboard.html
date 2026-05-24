@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Dashboard</title>
+
+  <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1 id="welcome"></h1>
+
+  <h2 id="role"></h2>
+
+  <button onclick="checkAccess()">
+    Check Protected Route
+  </button>
+
+  <p id="result"></p>
+
+  <button onclick="logout()">
+    Logout
+  </button>
+
+</div>
+
+<script>
+
+const name = localStorage.getItem("name");
+
+const role = localStorage.getItem("role");
+
+document.getElementById("welcome")
+.innerText = `Welcome ${name}`;
+
+document.getElementById("role")
+.innerText = `Role : ${role}`;
+
+
+
+async function checkAccess() {
+
+  const token = localStorage.getItem("token");
+
+  let endpoint = "";
+
+  if (role === "Admin") {
+
+    endpoint = "admin";
+
+  } else if (role === "Manager") {
+
+    endpoint = "manager";
+
+  } else {
+
+    endpoint = "staff";
+  }
+
+  const response = await fetch(
+
+    `http://localhost:5000/api/auth/${endpoint}`,
+
+    {
+      method: "GET",
+
+      headers: {
+        Authorization: token
+      }
+    }
+  );
+
+  const data = await response.json();
+
+  document.getElementById("result")
+  .innerText = data.message;
+}
+
+
+
+function logout() {
+
+  localStorage.clear();
+
+  window.location.href = "index.html";
+}
+
+</script>
+
+</body>
+</html>
